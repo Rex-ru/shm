@@ -11,6 +11,10 @@ use Core::System::ServiceManager qw( logger );
 
 sub table { return 'statistics' };
 
+# Счётчики дня — общие строки для всех клиентов. Внутри транзакции операции такая строка
+# занята до commit: параллельные оплаты и заказы ждут друг друга и попадают во взаимоблокировку.
+sub dbh { shift->dbh_auto_commit };
+
 sub structure {
     return {
         date => {
