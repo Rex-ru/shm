@@ -24,6 +24,12 @@ is( $count->(), 1, 'счётчик записан' );
 $stats->add( $kind, 'money', 5 );
 is( $count->(), 2, 'повторная запись увеличивает счётчик' );
 
+my $local = get_service('config')->local;
+$local->{dry_run} = 1;
+$stats->add( $kind, 'money', 5 );
+is( $count->(), 2, 'пробный запуск (dry_run) счётчик не меняет' );
+delete $local->{dry_run};
+
 # Вторая сессия меняет ту же строку, не дожидаясь commit первой.
 my $other = $user->dbh->clone( { AutoCommit => 0, RaiseError => 0, PrintError => 0 } );
 $other->do('SET SESSION innodb_lock_wait_timeout = 1');

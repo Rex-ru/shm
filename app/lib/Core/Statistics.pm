@@ -7,7 +7,7 @@ use Core::Base;
 use Core::Utils qw(
     now
 );
-use Core::System::ServiceManager qw( logger );
+use Core::System::ServiceManager qw( get_service logger );
 
 sub table { return 'statistics' };
 
@@ -56,6 +56,7 @@ sub structure {
 sub add {
     my ($self, $kind, $field, $value) = @_;
     return unless defined $value;
+    return if get_service('config')->local('dry_run');
 
     return $self->do(q{
         INSERT INTO statistics
